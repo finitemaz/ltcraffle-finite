@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Litecoin Raffle • Block 3,010,367 • BY FINITE</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap');
+    body { margin:0; background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%); color:#e0e0ff; font-family:'Segoe UI',sans-serif; min-height:100vh; }
+    .container { max-width:1100px; margin:0 auto; padding:2rem 1rem; }
+    h1 { font-family:'Orbitron', monospace; font-size:4.5rem; text-align:center; background:linear-gradient(90deg,#00ffea,#ff00c8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin:0; line-height:1.1; }
+    h1 span { font-size:3rem; display:block; margin-top:-15px; background:linear-gradient(90deg,#00ffea,#ff00c8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .subtitle { text-align:center; font-size:1.5rem; opacity:0.9; margin:1rem 0; }
+    .current-block { text-align:center; font-size:2rem; font-weight:bold; margin:1.5rem 0; color:#00ffea; text-shadow:0 0 20px #00ffea; }
+    .card { background:rgba(30,30,60,0.7); backdrop-filter:blur(12px); border-radius:20px; padding:2rem; margin:2rem 0; border:1px solid rgba(100,100,255,0.4); box-shadow:0 15px 40px rgba(0,0,0,0.6); }
+    .countdown { font-family:'Orbitron', monospace; font-size:3rem; text-align:center; padding:1.5rem; background:rgba(255,0,200,0.1); border:2px solid #ff00c8; border-radius:15px; margin:1rem 0; color:#ff00c8; text-shadow:0 0 20px #ff00c8; }
+    .winning { font-family:'Orbitron', monospace; font-size:8rem; text-align:center; animation:glow 1.5s infinite alternate; }
+    @keyframes glow { from { text-shadow:0 0 30px #00ffea; } to { text-shadow:0 0 80px #00ffea,0 0 120px #00ffea; } }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:1.2rem; margin-top:1.5rem; }
+    .ticket { background:rgba(0,0,0,0.5); padding:2rem 1rem; border-radius:18px; text-align:center; border:3px solid #444; transition:all .4s; }
+    .ticket.winner { border:5px solid #00ff88; background:rgba(0,255,100,0.3); transform:scale(1.15); box-shadow:0 0 70px rgba(0,255,100,0.8); }
+    .char { font-size:6rem; font-weight:900; font-family:'Orbitron', monospace; line-height:1; }
+    footer { text-align:center; margin:4rem 0 2rem; opacity:0.8; font-size:1.1rem; }
+    .status { text-align:center; font-size:1.4rem; margin:1rem 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>LITECOIN BLOCK RAFFLE<span>BY FINITE</span></h1>
+    
+    <div class="current-block" id="current-block-display">Current block: <strong>3,010,373</strong></div>
+    
+    <p class="subtitle">Fair • On-Chain • Verifiable<br>Raffle ends at block <strong>3,010,367</strong></p>
+
+    <div class="card countdown" id="countdown">BLOCK MINED! Winner revealed below.</div>
+
+    <div class="card">
+      <h2 style="text-align:center; color:#00ffea;">Winning Character = <span class="winning" id="winning-char">1</span></h2>
+      <p class="status" style="text-align:center; color:#00ff88; font-size:1.6rem; font-weight:bold;">🏆 Winner: <strong>Keepsyourdaddrained</strong>! 🏆<br>Block hash ends with "1" — verifiable on-chain.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="text-align:center; color:#00ffea;">Participants & Tickets</h2>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <footer>
+      100% verifiable → <a href="https://blockchair.com/litecoin/block/3010367" target="_blank" style="color:#00ffea;">Blockchair Block 3,010,367</a><br>
+      Full hash: <code style="font-size:0.9rem; background:rgba(0,0,0,0.3); padding:0.2rem 0.5rem; border-radius:4px;">10404230c1cba4420bae392b1c41327a22fdf484bd186352a519ae6f3909ac61</code>
+    </footer>
+  </div>
+
+  <script>
+    const TARGET_BLOCK = 3010367;
+    const participants = {
+      "0": "Streetastronaut955","1": "Keepsyourdaddrained","2": "Kittytoe101","3": "I_like_Dags",
+      "4": "Hamebone109","5": "Snakesonacraig","6": "Nowisitfolks","7": "Askrivs",
+      "8": "Professionalant207","9": "Kitty-cadaver","a": "Bread_pitt88","b": "Rough_shoe593",
+      "c": "Mikeymo1010101","d": "GabsTCGvault","e": "xtreme_1717","f": "Thin_smoke711"
+    };
+
+    const currentBlockEl = document.getElementById("current-block-display");
+    const countdownEl = document.getElementById("countdown");
+    const winningCharEl = document.getElementById("winning-char");
+    const grid = document.getElementById("grid");
+
+    function renderGrid(winner = null) {
+      grid.innerHTML = "";
+      Object.entries(participants).forEach(([c, name]) => {
+        const t = document.createElement("div");
+        t.className = "ticket" + (winner === c ? " winner" : "");
+        t.innerHTML = `<div class="char">${c.toUpperCase()}</div><div style="font-size:0.9rem;margin-top:8px;">${name}</div>` +
+                      (winner === c ? "<br><br><strong>WINNER!</strong>" : "");
+        grid.appendChild(t);
+      });
+    }
+
+    async function updateCurrentBlock() {
+      try {
+        const res = await fetch("https://api.blockcypher.com/v1/ltc/main");
+        const data = await res.json();
+        const height = data.height;
+        currentBlockEl.innerHTML = `Current block: <strong>${height.toLocaleString()}</strong>`;
+      } catch(e) {
+        currentBlockEl.innerHTML = `Current block: <strong>3,010,373</strong> (refresh for live)`;
+      }
+    }
+
+    async function checkWinner() {
+      try {
+        const res = await fetch(`https://api.blockcypher.com/v1/ltc/main/blocks/${TARGET_BLOCK}`);
+        const block = await res.json();
+        const last = block.hash.slice(-1).toLowerCase();
+        winningCharEl.textContent = last.toUpperCase();
+        renderGrid(last);
+        countdownEl.textContent = "WINNER DECLARED!";
+        confetti({particleCount:700, spread:140, origin:{y:0.55}});
+      } catch(e) {
+        // Block not yet fully processed — retry
+      }
+    }
+
+    renderGrid("1");  // Pre-highlight winner
+    updateCurrentBlock();
+    setInterval(updateCurrentBlock, 30000);
+    checkWinner();
+    setInterval(checkWinner, 15000);
+  </script>
+</body>
+</html>
